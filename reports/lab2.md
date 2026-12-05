@@ -1,0 +1,5 @@
+# CS242 Fall 2019 Lab2
+
+Implements password guessing (LF/CRLF/EOF), owned and in-place vector addition, stable global deduplication, borrowing-based Event methods and a Unicode-safe trie. Trie construction partitions borrowed UTF-8 suffixes and never clones a string; empty strings, prefixes, duplicates and NUL are supported. Child order is deterministic. Event shifting follows the handout assumption that the input is not the final day of a month. Integer overflow and arbitrarily deep recursion are outside this lab acceptance.
+
+Both original module declarations are enabled and the original six tests are preserved. Independent remote validation checks 3280 vectors against a first-occurrence oracle, five additions per vector for both APIs, all 8192 subsets of thirteen ASCII/Unicode/NUL words against seventeen membership queries (139264 checks), Event date fields and six subprocess password transcripts. Rust 1.85.1 is pinned. No course compilation/execution occurs locally; bundled solutions are untouched and unused. Linked rustlings exercises and formal/private grading remain separate from starter acceptance until their sources are retained and checked.

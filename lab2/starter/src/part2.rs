@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 struct Event {
   pub name: String,
@@ -17,15 +17,15 @@ impl Event {
   }
 
   /* This function checks if two events are one the same date */
-  pub fn has_conflict() {
-    // Your code!
+  pub fn has_conflict(&self, other: &Event) -> bool {
+    (self.year, self.month, self.day) == (other.year, other.month, other.day)
   }
 
   /* This function shifts the date of an event by one day.
    * You can assume that the date is not on the last day
    * of a month */
-  pub fn update_event() {
-    // Your code!
+  pub fn update_event(&mut self) {
+    self.day += 1;
   }
 }
 
@@ -49,11 +49,29 @@ impl Trie {
   }
 
   fn build(strs: Vec<&str>, chr: char) -> Trie {
-    unimplemented!()
+    let mut has = false;
+    let mut groups: HashMap<char, Vec<&str>> = HashMap::new();
+    for word in strs {
+      match word.chars().next() {
+        None => has = true,
+        Some(first) => groups.entry(first).or_default().push(&word[first.len_utf8()..]),
+      }
+    }
+    let mut children: Vec<Trie> = groups.into_iter()
+      .map(|(first, tails)| Trie::build(tails, first)).collect();
+    children.sort_by_key(|node| node.chr);
+    Trie { chr, has, children }
   }
 
   pub fn contains(&self, s: &str) -> bool {
-    unimplemented!()
+    let mut node = self;
+    for character in s.chars() {
+      match node.children.iter().find(|child| child.chr == character) {
+        Some(child) => node = child,
+        None => return false,
+      }
+    }
+    node.has
   }
 }
 

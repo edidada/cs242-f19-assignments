@@ -1,0 +1,17 @@
+name: CS242 Lab2 Rust
+on:
+  push:
+    branches: [edidada/cs242-lab2]
+  workflow_dispatch:
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.85.1
+      - run: python3 scripts/check_lab2.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab2-results
+          path: results/lab2/

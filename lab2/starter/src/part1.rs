@@ -1,4 +1,4 @@
-use std::{ptr, io};
+use std::io;
 use std::collections::HashSet;
 
 fn password_checker(s: String) {
@@ -10,20 +10,28 @@ fn password_checker(s: String) {
 
     // If the buffer is "Password1" then print "You guessed it!" and return,
     // otherwise print the number of guesses so far.
-    unimplemented!()
+    let guess = buffer.strip_suffix('\n').unwrap_or(&buffer);
+    let guess = guess.strip_suffix('\r').unwrap_or(guess);
+    if guess == s {
+      println!("You guessed it!");
+      return;
+    }
+    guesses += 1;
+    println!("Guesses: {}", guesses);
   }
 }
 
 fn add_n(v: Vec<i32>, n: i32) -> Vec<i32> {
-  unimplemented!()
+  v.into_iter().map(|value| value + n).collect()
 }
 
 fn add_n_inplace(v: &mut Vec<i32>, n: i32) {
-  unimplemented!()
+  for value in v { *value += n; }
 }
 
 fn dedup(v: &mut Vec<i32>) {
-  unimplemented!()
+  let mut seen = HashSet::new();
+  v.retain(|value| seen.insert(*value));
 }
 
 #[cfg(test)]
