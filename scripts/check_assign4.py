@@ -20,7 +20,7 @@ for module in modules[2:]:
 run([*base,'-linkpkg',*[m+'.cmx' for m in modules],'main.ml','-o',out/'main'],'main-build')
 run([*base,'-linkpkg',*[m+'.cmx' for m in modules],root/'validation/assign4/check.ml','-o',out/'independent'],'independent-build')
 assert 'PASS' in run([out/'independent'],'independent')
-legacy=root/'.ci/ocaml407/byterun/ocamlrun'
+legacy=root/'.ci/ocaml406/byterun/ocamlrun'
 reference=lab/'reference.byte';assert reference.read_bytes()[-12:]==b'Caml1999X011'
 wrapper=out/'reference.sh';wrapper.write_text('#!/bin/sh\nexec "'+str(legacy)+'" "'+str(reference)+'" "$@"\n');wrapper.chmod(0o755)
 # Original harness is retained and checked for its actual terminal result.
@@ -33,5 +33,5 @@ for i,path in enumerate(cases):
  actual=run([out/'main',path,'-v','-t'],f'case-{i}-student',cwd=lab)
  expected=run([wrapper,path,'-v','-t'],f'case-{i}-reference',cwd=lab)
  assert actual.strip().replace('\n\n','\n')==expected.strip().replace('\n\n','\n'),(path,actual,expected)
-summary=dict(reference_cases=len(cases),reference_sha256=hashlib.sha256(reference.read_bytes()).hexdigest(),inline_tests=True,legacy_runtime='OCaml 4.07.1 bytecode runtime',private_grader=False)
+summary=dict(reference_cases=len(cases),reference_sha256=hashlib.sha256(reference.read_bytes()).hexdigest(),inline_tests=True,legacy_runtime='OCaml 4.06.1 bytecode runtime',private_grader=False)
 (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(summary))

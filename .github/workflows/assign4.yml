@@ -14,8 +14,8 @@ jobs:
       - run: opam install -y core.v0.15.1 core_unix.v0.15.2 ppx_jane.v0.15.0 ocamlfind menhir
       - name: Compatible runtime for original reference bytecode
         run: |
-          git clone --depth 1 --branch 4.07.1 https://github.com/ocaml/ocaml.git .ci/ocaml407
-          cd .ci/ocaml407
+          git clone --depth 1 --branch 4.06.1 https://github.com/ocaml/ocaml.git .ci/ocaml406
+          cd .ci/ocaml406
           ./configure -cc "gcc -fcommon"
           sed -i 's/SIGSTKSZ/65536/g' byterun/signals.c
           make -C byterun ocamlrun
