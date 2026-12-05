@@ -1,0 +1,8 @@
+error[E0599]: no method named `order` found for struct `assign8::cart::Cart<Nonempty>` in the current scope
+ --> tests/cart-fail/nonempty_order.rs:3:75
+  |
+3 | fn main(){let c=Cart::login("a".into(),"b".into()).unwrap().additem(1.);c.order();}
+  |                                                                           ^^^^^ method not found in `Cart<Nonempty>`
+  |
+  = note: the method was found for
+          - `assign8::cart::Cart<Checkout>`

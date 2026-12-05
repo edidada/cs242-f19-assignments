@@ -1,0 +1,9 @@
+error[E0599]: no method named `additem` found for struct `assign8::cart::Cart<Checkout>` in the current scope
+ --> tests/cart-fail/checkout_add.rs:3:86
+  |
+3 | fn main(){let c=Cart::login("a".into(),"b".into()).unwrap().additem(1.).checkout();c.additem(1.);}
+  |                                                                                      ^^^^^^^ method not found in `Cart<Checkout>`
+  |
+  = note: the method was found for
+          - `assign8::cart::Cart`
+          - `assign8::cart::Cart<Nonempty>`

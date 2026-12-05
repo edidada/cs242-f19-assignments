@@ -1,0 +1,14 @@
+error[E0382]: use of moved value: `c`
+ --> tests/cart-fail/reuse_moved.rs:3:93
+  |
+3 | fn main(){let c=Cart::login("a".into(),"b".into()).unwrap().additem(1.);let _d=c.checkout();c.additem(2.);}
+  |               -                                                                  ---------- ^ value used here after move
+  |               |                                                                  |
+  |               |                                                                  `c` moved due to this method call
+  |               move occurs because `c` has type `assign8::cart::Cart<Nonempty>`, which does not implement the `Copy` trait
+  |
+note: `assign8::cart::Cart::<Nonempty>::checkout` takes ownership of the receiver `self`, which moves `c`
+ --> src/cart.rs
+  |
+  |   pub fn checkout(self)->Cart<Checkout> {self.transition()}
+  |                   ^^^^

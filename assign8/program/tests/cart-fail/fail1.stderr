@@ -1,0 +1,8 @@
+error[E0599]: no method named `checkout` found for struct `assign8::cart::Cart` in the current scope
+ --> tests/cart-fail/fail1.rs:6:9
+  |
+6 |   empty.checkout();
+  |         ^^^^^^^^ method not found in `Cart`
+  |
+  = note: the method was found for
+          - `assign8::cart::Cart<Nonempty>`
