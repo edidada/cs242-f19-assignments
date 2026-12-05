@@ -1,0 +1,20 @@
+name: CS242 Lab1 OCaml
+on:
+  push:
+    branches: [edidada/cs242-lab1]
+  workflow_dispatch:
+jobs:
+  ocaml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 4.14.x
+      - run: opam install -y core.v0.15.1 ocamlfind
+      - run: opam exec -- python3 scripts/check_lab1.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab1-results
+          path: results/lab1/
