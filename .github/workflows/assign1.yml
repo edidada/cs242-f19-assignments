@@ -13,7 +13,7 @@ jobs:
           mkdir -p results/assign1
           set -o pipefail
           python3 validation/assign1/check.py | tee results/assign1/model.log
-      - run: sudo apt-get update && sudo apt-get install -y texlive-latex-extra
+      - run: sudo apt-get update && sudo apt-get install -y texlive-latex-extra texlive-science
       - name: Build written solution
         working-directory: assign1/written
         run: |
@@ -24,3 +24,4 @@ jobs:
         with:
           name: assign1-results
           path: results/assign1/
+
