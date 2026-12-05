@@ -3,6 +3,9 @@ on:
   push:
     branches: [edidada/cs242-assign7]
   workflow_dispatch:
+defaults:
+  run:
+    shell: bash
 jobs:
   futures:
     runs-on: ubuntu-22.04
