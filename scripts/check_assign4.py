@@ -35,5 +35,5 @@ for i,path in enumerate(cases):
  actual=run([out/'main',path,'-v','-t'],f'case-{i}-student',cwd=lab)
  expected=run([wrapper,path,'-v','-t'],f'case-{i}-reference',cwd=lab)
  assert actual.strip().replace('\n\n','\n')==expected.strip().replace('\n\n','\n'),(path,actual,expected)
-summary=dict(reference_cases=len(cases),reference_sha256=hashlib.sha256(reference.read_bytes()).hexdigest(),inline_tests=True,legacy_runtime='OCaml 4.06.1 with Core v0.12 reference stubs',private_grader=False)
+summary=dict(reference_cases=len(cases),reference_sha256=hashlib.sha256(reference.read_bytes()).hexdigest(),inline_tests=True,legacy_runtime='OCaml 4.06.1 with Core v0.11 reference stubs',private_grader=False)
 (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(summary))

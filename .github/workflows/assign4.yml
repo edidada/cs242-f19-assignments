@@ -16,7 +16,7 @@ jobs:
         run: |
           opam repository add archive git+https://github.com/ocaml/opam-repository-archive --all-switches --set-default
           opam switch create reference ocaml-base-compiler.4.06.1 -y
-          opam install --switch reference -y core.v0.12.0 ppx_jane.v0.12.0
+          opam install --switch reference -y core.v0.11.3 ppx_jane.v0.11.0
           opam var --switch reference prefix > .reference-prefix
       - run: opam exec --switch . -- python3 scripts/check_assign4.py
       - uses: actions/upload-artifact@v4
