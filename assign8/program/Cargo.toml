@@ -7,4 +7,4 @@ authors = ["Will Crichton <wcrichto@cs.stanford.edu>"]
 rand = "=0.6.5"
 
 [dev-dependencies]
-trybuild = "1.0"
+trybuild = "=1.0.103"
