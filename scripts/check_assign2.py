@@ -6,7 +6,7 @@ def run(path,name,expected):
  p=subprocess.run([str(binary),str(path)],cwd=lab,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=120)
  (out/(name+'.log')).write_text(p.stdout)
  assert p.returncode==0,(name,p.stdout)
- values=[int(x) for x in re.findall(r'evaluated to (\d+)',p.stdout)]
+ values=[int(x) for x in re.findall(r'(?:evaluated to |Value on line \d+: )(\d+)',p.stdout)]
  assert values==expected,(name,values,expected,p.stdout)
 for name,expected in [('mult',[0,1,2,3,6,0,8,100]),('even',[1,0,1,0,1]),('sum',[0,1,3,15,55])]:run(lab/(name+'.lam'),'original-'+name,expected)
 def numeral(n):
