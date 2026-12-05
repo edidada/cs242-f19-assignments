@@ -1,0 +1,26 @@
+name: CS242 Assignment2 Lambda Theory
+on:
+  push:
+    branches: [edidada/cs242-assign2]
+  workflow_dispatch:
+jobs:
+  lambda:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Original interpreter and independent arithmetic oracle
+        run: python3 scripts/check_assign2.py
+      - run: sudo apt-get update && sudo apt-get install -y texlive-latex-extra texlive-science
+      - name: Written proof and submission archive
+        working-directory: assign2/written
+        run: |
+          pdflatex -halt-on-error -interaction=nonstopmode assign2.tex
+          cp assign2.pdf assign2.log ../../results/assign2/
+          cd ../program
+          bash make_submission.sh
+          cp assign2.zip ../../results/assign2/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: assign2-results
+          path: results/assign2/
