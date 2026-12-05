@@ -1,7 +1,7 @@
 use std::marker::PhantomData;
 use std::sync::mpsc::{channel, Sender, Receiver};
 use std::marker;
-use std::mem::transmute;
+use std::any::Any;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::cell::RefCell;
 use rand::{thread_rng, prelude::ThreadRng, Rng};
@@ -72,26 +72,28 @@ impl<S> HasDual for Rec<S> where S: HasDual {
 }
 
 pub struct Chan<Env, S> {
-  pub sender: Sender<Box<u8>>,
-  pub receiver: Receiver<Box<u8>>,
-  pub _data: PhantomData<(Env, S)>,
+  sender: Sender<Box<dyn Any + marker::Send>>,
+  receiver: Receiver<Box<dyn Any + marker::Send>>,
+  _data: PhantomData<(Env, S)>,
 }
 
 impl<Env, S> Chan<Env, S> {
+  fn cast<NextEnv,Next>(self)->Chan<NextEnv,Next> {
+    Chan {sender:self.sender,receiver:self.receiver,_data:PhantomData}
+  }
+
   unsafe fn write<T>(&self, x: T)
   where
     T: marker::Send + 'static,
   {
-    let sender: &Sender<Box<T>> = transmute(&self.sender);
-    sender.send(Box::new(x)).unwrap();
+    self.sender.send(Box::new(x)).unwrap();
   }
 
   unsafe fn read<T>(&self) -> T
   where
     T: marker::Send + 'static,
   {
-    let receiver: &Receiver<Box<T>> = transmute(&self.receiver);
-    *receiver.recv().unwrap()
+    *self.receiver.recv().unwrap().downcast::<T>().expect("session payload mismatch")
   }
 }
 
@@ -106,7 +108,7 @@ where
   pub fn send(self, x: T) -> Chan<Env, S> {
     unsafe {
       self.write(x);
-      transmute(self)
+      self.cast()
     }
   }
 }
@@ -123,7 +125,7 @@ where
           TypeId::of::<T>() == TypeId::of::<Vec<Packet>>()
         {
           let xmut = &mut x;
-          let xmut: &mut Vec<Packet> = transmute(xmut);
+          let xmut = (xmut as &mut dyn Any).downcast_mut::<Vec<Packet>>().unwrap();
 
           let mut rng = RNG.with(|gen| gen.borrow().clone());
           let mut idx = (0..xmut.len())
@@ -136,7 +138,7 @@ where
           }
         }
 
-        (transmute(self), x)
+        (self.cast(), x)
       }
     })
   }
@@ -146,14 +148,14 @@ impl<Env, Left, Right> Chan<Env, Choose<Left, Right>> {
   pub fn left(self) -> Chan<Env, Left> {
     unsafe {
       self.write(true);
-      transmute(self)
+      self.cast()
     }
   }
 
   pub fn right(self) -> Chan<Env, Right> {
     unsafe {
       self.write(false);
-      transmute(self)
+      self.cast()
     }
   }
 }
@@ -167,9 +169,9 @@ impl<Env, Left, Right> Chan<Env, Offer<Left, Right>> {
   pub fn offer(self) -> Branch<Chan<Env, Left>, Chan<Env, Right>> {
     unsafe {
       if self.read() {
-        Branch::Left(transmute(self))
+        Branch::Left(self.cast())
       } else {
-        Branch::Right(transmute(self))
+        Branch::Right(self.cast())
       }
     }
   }
@@ -195,18 +197,18 @@ impl<S> Chan<(), S> where S: HasDual {
 
 impl<Env, S> Chan<Env, Rec<S>> {
   pub fn rec_push(self) -> Chan<(S, Env), S> {
-    unsafe { transmute(self) }
+    unsafe { self.cast() }
   }
 }
 
 impl<Env, S> Chan<(S, Env), Var<Z>> {
   pub fn rec_pop(self) -> Chan<(S, Env), S> {
-    unsafe { transmute(self) }
+    unsafe { self.cast() }
   }
 }
 
 impl<Env, Sigma, N> Chan<(Sigma, Env), Var<S<N>>> {
   pub fn rec_pop(self) -> Chan<Env, Var<N>> {
-    unsafe { transmute(self) }
+    unsafe { self.cast() }
   }
 }

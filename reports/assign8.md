@@ -1,0 +1,9 @@
+# Assignment8 Typestate
+
+Cart以不可伪造字段的Empty/Nonempty/Checkout状态约束API。login调用原backend，additem累计金额，order调用原backend并在成功时清零返回Empty、失败时保留Checkout及错误。原backend为课程桩，不代表真实登录支付验收。
+
+Session TCP采用三步握手、递归批量传输/序号ACK、客户端选择继续或关闭、Ack/Fin/Ack关闭。服务器按seqno去重并最终排序；客户端只重发尚未ACK的项，包括空输入和空buffer。仅课程内存通道，不是真实网络TCP实现，不扩展超时/攻击处理。
+
+原session模板对mpsc泛型通道做transmute不适配现代Rust实现布局，改用Any+Send盒化与动态downcast、显式移动状态；消除数据布局转换，状态构造字段私有。课程原测试保留，新增7编译失败状态/复用用例和128组正常/随机丢包数据检查。
+
+首轮CI只生成trybuild诊断快照，必须下载审核并提交stderr，移除overwrite，再以最终HEAD完整通过后验收。当前尚未完成验收；私有mutation grader未运行。
