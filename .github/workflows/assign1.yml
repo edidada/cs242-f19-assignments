@@ -1,0 +1,26 @@
+name: CS242 Assignment1 JSafe
+on:
+  push:
+    branches: [edidada/cs242-assign1]
+  workflow_dispatch:
+jobs:
+  written:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Model and independent big-step comparison
+        run: |
+          mkdir -p results/assign1
+          set -o pipefail
+          python3 validation/assign1/check.py | tee results/assign1/model.log
+      - run: sudo apt-get update && sudo apt-get install -y texlive-latex-extra
+      - name: Build written solution
+        working-directory: assign1/written
+        run: |
+          pdflatex -halt-on-error -interaction=nonstopmode assign1.tex
+          cp assign1.pdf assign1.log ../../results/assign1/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: assign1-results
+          path: results/assign1/

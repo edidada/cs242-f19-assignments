@@ -1,0 +1,5 @@
+# CS242 Fall 2019 Assignment 1: JSafe
+
+Completes the written-only assignment with sorted predicate/schema grammars, full schema rules including exact object keys, four small-step rules, accessor validation and a structural induction proof. Internal map frames explicitly track distinct residual accessors per element; the written solution defines their representation convention and proves a map lifting lemma. Index safety states the handout's in-bounds hypothesis and gives the empty-array counterexample if that hypothesis is dropped.
+
+A companion model checks the handout examples and generated nested accessors against an independent direct evaluator. It explicitly checks bounds failures rather than treating them as successful safety cases. Remote Actions builds the written PDF with pdflatex and retains model summary and logs. No local course execution, private grader or proof-assistant certification is claimed. PDF visual inspection is tracked in the central lab report after the final remote run.
