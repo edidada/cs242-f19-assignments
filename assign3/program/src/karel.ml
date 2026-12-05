@@ -1,4 +1,5 @@
 open Core
+open Core.Poly
 open Karel_impl
 
 let run_problem1 () =
