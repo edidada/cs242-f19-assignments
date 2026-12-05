@@ -1,0 +1,1 @@
+case (inj (1 / 0) = L as num + num) { L(x) -> 4 | R(y) -> 5 }

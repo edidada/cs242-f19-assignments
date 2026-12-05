@@ -1,0 +1,29 @@
+name: CS242 Assignment4 Interpreter
+on:
+  push:
+    branches: [edidada/cs242-assign4]
+  workflow_dispatch:
+jobs:
+  interpreter:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 4.14.x
+      - run: opam install -y core.v0.15.1 core_unix.v0.15.2 ppx_jane.v0.15.0 ocamlfind menhir
+      - name: Compatible runtime for original reference bytecode
+        run: |
+          git clone --depth 1 --branch 4.07.1 https://github.com/ocaml/ocaml.git .ci/ocaml407
+          cd .ci/ocaml407
+          ./configure -cc "gcc -fcommon"
+          sed -i 's/SIGSTKSZ/65536/g' byterun/signals.c
+          make -C byterun ocamlrun
+      - run: opam exec -- python3 scripts/check_assign4.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: assign4-results
+          path: |
+            results/assign4/*.log
+            results/assign4/*.json

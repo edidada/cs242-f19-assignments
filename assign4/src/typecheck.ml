@@ -1,5 +1,6 @@
 open Flags
 open Core
+open Core.Poly
 open Result.Monad_infix
 open Ast
 
@@ -21,9 +22,67 @@ let rec typecheck_expr (ctx : Type.t String.Map.t) (e : Expr.t)
          (Expr.to_string left) (Type.to_string tau_left)
          (Expr.to_string right) (Type.to_string tau_right)))
 
-  (* Add more cases here! *)
+  | Expr.True | Expr.False -> Ok Type.Bool
+  | Expr.Unit -> Ok Type.Unit
+  | Expr.Var name -> (match Map.find ctx name with
+      Some tau -> Ok tau | None -> Error ("Unbound variable: " ^ name))
+  | Expr.Relop {left;right;_} ->
+      check ctx left Type.Num >>= fun () -> check ctx right Type.Num >>= fun () -> Ok Type.Bool
+  | Expr.And {left;right} | Expr.Or {left;right} ->
+      check ctx left Type.Bool >>= fun () -> check ctx right Type.Bool >>= fun () -> Ok Type.Bool
+  | Expr.If {cond;then_;else_} ->
+      check ctx cond Type.Bool >>= fun () ->
+      typecheck_expr ctx then_ >>= fun tau -> check ctx else_ tau >>= fun () -> Ok tau
+  | Expr.Lam {x;tau;e} ->
+      typecheck_expr (Map.set ctx ~key:x ~data:tau) e >>= fun ret -> Ok (Type.Fn {arg=tau;ret})
+  | Expr.App {lam;arg} ->
+      typecheck_expr ctx lam >>= (function
+        | Type.Fn {arg=expected;ret} -> check ctx arg expected >>= fun () -> Ok ret
+        | tau -> Error ("Expected function, got " ^ Type.to_string tau))
+  | Expr.Pair {left;right} ->
+      typecheck_expr ctx left >>= fun left -> typecheck_expr ctx right >>= fun right ->
+      Ok (Type.Product {left;right})
+  | Expr.Project {e;d} ->
+      typecheck_expr ctx e >>= (function
+        | Type.Product {left;right} -> Ok (match d with Expr.Left -> left | Expr.Right -> right)
+        | tau -> Error ("Expected product, got " ^ Type.to_string tau))
+  | Expr.Inject {e;d;tau} -> (match tau with
+      | Type.Sum {left;right} ->
+          check ctx e (match d with Expr.Left -> left | Expr.Right -> right) >>= fun () -> Ok tau
+      | _ -> Error "Injection annotation must be a sum type")
+  | Expr.Case {e;xleft;eleft;xright;eright} ->
+      typecheck_expr ctx e >>= (function
+        | Type.Sum {left;right} ->
+            typecheck_expr (Map.set ctx ~key:xleft ~data:left) eleft >>= fun tau ->
+            check (Map.set ctx ~key:xright ~data:right) eright tau >>= fun () -> Ok tau
+        | tau -> Error ("Expected sum, got " ^ Type.to_string tau))
+  | Expr.Fix {x;tau;e} -> check (Map.set ctx ~key:x ~data:tau) e tau >>= fun () -> Ok tau
+  | Expr.TyLam {a;e} -> typecheck_expr ctx e >>= fun tau -> Ok (Type.Forall {a;tau})
+  | Expr.TyApp {e;tau} ->
+      typecheck_expr ctx e >>= (function
+        | Type.Forall {a;tau=body} -> Ok (Ast_util.Type.substitute a tau body)
+        | tau -> Error ("Expected universal type, got " ^ Type.to_string tau))
+  | Expr.Fold_ {e;tau} -> (match tau with
+      | Type.Rec {a;tau=body} -> check ctx e (Ast_util.Type.substitute a tau body) >>= fun () -> Ok tau
+      | _ -> Error "Fold annotation must be a recursive type")
+  | Expr.Unfold e -> typecheck_expr ctx e >>= (function
+      | Type.Rec {a;tau=body} as recursive -> Ok (Ast_util.Type.substitute a recursive body)
+      | tau -> Error ("Expected recursive type, got " ^ Type.to_string tau))
+  | Expr.Export {e;tau_adt;tau_mod} -> (match tau_mod with
+      | Type.Exists {a;tau=body} -> check ctx e (Ast_util.Type.substitute a tau_adt body) >>= fun () -> Ok tau_mod
+      | _ -> Error "Export annotation must be an existential type")
+  | Expr.Import {x;a;e_mod;e_body} -> typecheck_expr ctx e_mod >>= (function
+      | Type.Exists {a=bound;tau=body} ->
+          let tau=Ast_util.Type.substitute bound (Type.Var a) body in
+          typecheck_expr (Map.set ctx ~key:x ~data:tau) e_body
+      | tau -> Error ("Expected existential type, got " ^ Type.to_string tau))
 
-  | _ -> raise Unimplemented
+and check ctx e expected =
+  typecheck_expr ctx e >>= fun actual ->
+  if Ast_util.Type.aequiv actual expected then Ok ()
+  else Error (Printf.sprintf "Type mismatch: expected %s, got %s"
+    (Type.to_string expected) (Type.to_string actual))
+
 
 let typecheck t = typecheck_expr String.Map.empty t
 
@@ -46,4 +105,4 @@ let inline_tests () =
   assert (Result.is_error (typecheck t5))
 
 (* Uncomment the line below when you want to run the inline tests. *)
-(* let () = inline_tests () *)
+let () = inline_tests ()
