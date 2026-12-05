@@ -3,6 +3,9 @@ on:
   push:
     branches: [edidada/cs242-assign5]
   workflow_dispatch:
+defaults:
+  run:
+    shell: bash
 jobs:
   wasm:
     runs-on: ubuntu-22.04
@@ -18,7 +21,7 @@ jobs:
           wat2wasm assign5/program/wasm/src/mystery.wat -o results/assign5/mystery.wasm
           wasm-validate results/assign5/mystery.wasm
           gcc validation/assign5/oracle.c assign5/program/asm/mystery.s -o results/assign5/oracle
-          NODE_PATH="$PWD/validation/assign5/node_modules" node validation/assign5/check.js | tee results/assign5/check.log
+          NODE_PATH="$PWD/validation/assign5/node_modules" node validation/assign5/check.js 2>&1 | tee results/assign5/check.log
       - run: |
           cd assign5/written
           pdflatex -halt-on-error -interaction=nonstopmode solution.tex
