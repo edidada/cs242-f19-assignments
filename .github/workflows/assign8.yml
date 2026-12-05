@@ -15,7 +15,6 @@ jobs:
       - run: |
           mkdir -p results/assign8
           cp validation/assign8/independent.rs assign8/program/tests/independent.rs
-          cargo update --manifest-path assign8/program/Cargo.toml
           timeout 180 cargo test --locked --manifest-path assign8/program/Cargo.toml -- --nocapture 2>&1 | tee results/assign8/test.log
           cp assign8/program/tests/cart-fail/*.stderr results/assign8/
           cp assign8/program/Cargo.lock results/assign8/
