@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}\Large CS242 Fall 2019 Assignment 6\\Public self-study written solution\end{center}
+\section*{1.1. Linear types and the world}
+A linear value has one owner and must be consumed exactly once. A state-changing
+operation can therefore take the previous world state and return its successor
+without permitting a second observer to retain the old state. A pure
+functional language can model state by returning a new value too, but without
+linearity its types also permit keeping several versions or discarding the
+state. In-place updates would then need copying, alias analysis, or another
+mechanism to preserve the observations of those aliases. Linearity expresses
+the intended ownership in the type system: exclusive ownership makes destructive
+updates observationally sound, and explicit consumption makes allocation and
+deallocation visible. This does not mean that a linear language has no
+state model, nor that ordinary functional languages cannot express state.
+
+These answers use the purely linear calculus of section 2 of Wadler's paper.
+Write $B$ for the paper's linear Boolean type and $L$ for its linear list type;
+$V$ is the linear element type. The same variable context is available in each
+alternative of a case, since only one alternative executes. However, the
+context used for its scrutinee is disjoint from the context used for the
+alternatives. This distinction matters below.
+\begin{enumerate}
+\item The function taking a linear Boolean $x$ and returning the constant True
+is untypable. It drops $x$ without consuming it. Constructor introduction for a
+nullary constant has empty resource context, so it cannot absorb the assumption
+$x:B$.
+\item The negation function that cases on $x$, returning False in the True
+branch and True in the False branch, has type $B\multimap B$. The case consumes
+$x$ once. Neither nullary branch has any remaining resource to consume, and each
+constructs one Boolean result. Case elimination followed by linear abstraction
+therefore derives the stated type.
+\item The variant returning $x$ in the True branch is untypable. The scrutinee
+has already consumed $x$; it cannot also occur in that branch. This is
+resource duplication between scrutinee and alternative, rather than a problem
+with writing one variable in multiple mutually exclusive alternatives.
+\item The list function taking $l:L$ and $f:V\multimap V$, returning Nil for
+Nil and Cons $(f\,x)$ $l'$ for Cons $x$ $l'$, is untypable. Although the Cons
+alternative consumes $f$, $x$, and $l'$ exactly once, the Nil alternative drops
+$f$. Both alternatives must be derivable under the same remaining context,
+which includes $f$. The natural-looking candidate
+$L\multimap(V\multimap V)\multimap L$ therefore has no derivation for this
+term in the purely linear calculus.
+\end{enumerate}
+The claim is path-sensitive resource use, not merely counting textual variable
+occurrences. Adding unrestricted functions or an explicit disposer would change
+the language and the last answer; neither is present in the question.
+
+Source read: Philip Wadler, \emph{Linear types can change the world!}, 1990,
+introduction and sections 1--2, including Figure 2. The handout's linked PDF
+endpoint returned an empty response during this audit, so the identical-title
+PostScript was read from the author's publication directory:
+\url{https://homepages.inf.ed.ac.uk/wadler/papers/linear/linear.ps}.
+\newpage
+\section*{1.3. Resource-flow checker}
+An expression checker maps a set of available variables to a set of unconsumed
+variables. A literal leaves it unchanged; a variable removes its binding;
+concatenation threads the output of its left operand into the right operand;
+a call checks arity and similarly consumes each argument in order. Function
+names belong to a separate reusable signature context. Assignment checks its
+right-hand side before adding its target, rejecting overwrite of an unconsumed
+binding. This permits $x=x\mathbin{\wedge}\text{``b''}$ after consuming the old
+$x$, while preventing replacement of a still-owned allocation. A final return
+must consume the entire remaining context. Missing returns, duplicate names
+in signatures, and unreachable statements after return are rejected.
+
+If checking succeeds, each created string header flows through exactly one
+consumer or to the returned string. Variables store ownership rather than
+aliasing it. This is the precondition that permits the concatenation compiler
+to release its two input buffers. It is not a whole-language proof for arbitrary
+foreign code bypassing this checker.
+\section*{1.4. Concatenation compiler}
+First evaluate both children, leaving address/length pairs
+$[s_1,n_1,s_2,n_2]$. Only then pop those four values into runtime locals. This
+ordering is essential: recursive compilation of either child can itself emit
+concatenations that reuse the same local names. Allocate $n_1+n_2$ slots, copy
+$s_1$ to the destination, copy $s_2$ to destination plus $n_1$, then deallocate
+both inputs. Push the result address and summed length. Arguments and function
+results use the original two-component convention, with result length in the
+existing mutable global. Distinct namespaces isolate source addresses, source
+lengths, and runtime temporaries; duplicate declarations are removed and
+parameter declarations are not repeated as locals.
+
+The implementation retains the provided byte/slot translation in Wasm's
+renderer, so copy lengths and addresses remain slot indices and are converted
+to byte offsets only by the existing memory instructions. String literals
+retain the starter's byte-based encoding; this does not implement a new
+Unicode text model. Out-of-memory behavior and unbounded recursion remain
+outside the bounded checks.
+\section*{2. Rust search trees}
+Length counts nodes; in-order traversal borrows stored elements. Sortedness
+checks all adjacent in-order values, thereby catching violations below immediate
+children. Search returns the least stored value greater than or equal to the
+query. Equal inserts leave the set unchanged. For rebalancing, compare subtree
+sizes and act only if they differ by at least two. Extract the maximum of the
+larger left subtree, or the minimum of the larger right subtree, replacing that
+node with its remaining child; move the extracted value to the root and move
+the old root to the opposite side. This performs the requested single local
+adjustment, rather than recursively balancing the entire tree. All values move
+through owned boxes using replacement with Leaf; no Clone bound is introduced.
+PartialOrd values are not assumed to form a total order; incomparable values
+have no guaranteed search ordering.
+\end{document}

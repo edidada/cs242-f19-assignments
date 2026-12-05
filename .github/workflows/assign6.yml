@@ -42,3 +42,18 @@ jobs:
         with:
           name: assign6-tree-results
           path: results/assign6/*.log
+  written:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y texlive-latex-extra
+      - run: |
+          cd assign6/written
+          pdflatex -halt-on-error -interaction=nonstopmode solution.tex
+          pdflatex -halt-on-error -interaction=nonstopmode solution.tex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: assign6-written-results
+          path: |
+            assign6/written/solution.pdf
+            assign6/written/solution.log
