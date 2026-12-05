@@ -24,7 +24,8 @@ legacy=root/'.ci/ocaml407/byterun/ocamlrun'
 reference=lab/'reference.byte';assert reference.read_bytes()[-12:]==b'Caml1999X011'
 wrapper=out/'reference.sh';wrapper.write_text('#!/bin/sh\nexec "'+str(legacy)+'" "'+str(reference)+'" "$@"\n');wrapper.chmod(0o755)
 # Original harness is retained and checked for its actual terminal result.
-original=run(['python3',lab/'run_tests.py','--help'],'harness-help',cwd=lab)
+original=run(['python3',lab/'run_tests.py','--interpreter',out/'main','--ref_interpreter',wrapper],'original-harness',cwd=lab)
+assert 'ALL TESTS PASSED!' in original,original
 # Compare successful reference output exactly; error strings are not specified by the handout.
 cases=list((lab/'tests').glob('*.lam'))+list((lab/'examples').glob('*.lam'))
 cases+=list((root/'validation/assign4/programs').glob('*.lam'))
