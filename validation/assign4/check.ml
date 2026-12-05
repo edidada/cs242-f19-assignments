@@ -7,10 +7,10 @@ let () =
   assert (equiv (ty "forall a. a -> a") (ty "forall b. b -> b"));
   assert (not (equiv (ty "forall a. forall b. a") (ty "forall a. forall b. b")));
   let collision=Ast_util.Type.substitute "x" (Type.Var "a'") (ty "forall a. x") in
-  assert (equiv collision (ty "forall b. a'"));
+  assert (equiv collision (Type.Forall {a="b";tau=Type.Var "a'"}));
   assert (not (equiv collision (ty "forall a. a")));
   let capture=Ast_util.Expr.substitute "y" (Expr.Var "x'") (ex "fun (x : num) -> y") in
-  assert (eequiv capture (ex "fun (z : num) -> x'"));
+  assert (eequiv capture (Expr.Lam {x="z";tau=Type.Num;e=Expr.Var "x'"}));
   assert (not (eequiv capture (ex "fun (z : num) -> z")));
   let nested=ex "fun (x : num) -> fun (x : num) -> x" in
   assert (eequiv nested (ex "fun (a : num) -> fun (b : num) -> b"));
