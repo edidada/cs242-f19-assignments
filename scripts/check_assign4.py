@@ -8,12 +8,12 @@ def run(args,name,cwd=src,timeout=120):
  assert p.returncode==0,(name,p.stdout)
  return p.stdout
 base=['ocamlfind','ocamlopt','-thread','-package',packages]
-for module in ['ast','flags']:
+for module in ['ast','runtime_flags']:
  run([*base,'-c',module+'.mli'],module+'-interface')
  run([*base,'-c',module+'.ml'],module+'-build')
 run(['menhir','--infer','--ocamlc','ocamlfind ocamlc -package core','grammar.mly'],'menhir')
 run(['ocamllex','lexer.mll'],'ocamllex')
-modules=['ast','flags','grammar','lexer','parser','ast_util','typecheck','interpreter']
+modules=['ast','runtime_flags','grammar','lexer','parser','ast_util','typecheck','interpreter']
 for module in modules[2:]:
  if (src/(module+'.mli')).is_file():run([*base,'-c',module+'.mli'],module+'-interface')
  run([*base,'-c',module+'.ml'],module+'-build')

@@ -1,4 +1,4 @@
-open Flags
+open Runtime_flags
 open Core
 open Result.Monad_infix
 open Ast
