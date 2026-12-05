@@ -20,7 +20,7 @@ jobs:
         run: |
           mkdir -p results/final-lean
           cd final/lean/program
-          for source in arith inversion evals progress totality; do
+          for source in arith inversion evals progress totality audit; do
             lean --make "$source.lean" 2>&1 | tee "../../../results/final-lean/$source.log"
           done
           if grep -E 'sorry|admit|axiom' inversion.lean evals.lean progress.lean totality.lean; then exit 1; fi
