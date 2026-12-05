@@ -9,3 +9,5 @@ Rust树保持原8测试，search为lower_bound而非仅精确匹配。rebalance�
 仅远程Actions编译/执行。独立检查覆盖65嵌套拼接程序，用原版allocator/memcpy跑原3JS测试，再用带边界/所有权断言的独立allocator验证空串/嵌套/泄漏/重复释放。无限递归、OOM、恶意调用绕过typecheck和Unicode字符编码扩展未验收。书面论文题仍待完成，未宣称整个作业完成。
 
 论文题已依据作者1990年原文的引言及1–2节补齐，solution.tex回答四个线性项的类型/拒绝原因，并解释资源流、拼接及树调整。书面PDF待最终CI和逐页视觉检查，仍未宣称整个作业通过。
+
+首轮CI的tee掩盖Node导入失败，不能视为验收。现显式启用bash pipefail，并加载原allocator附带wasm-bindgen glue提供原始导入，保留原JS/WASM文件；以修复后最终HEAD结果为准。

@@ -3,6 +3,9 @@ on:
   push:
     branches: [edidada/cs242-assign6]
   workflow_dispatch:
+defaults:
+  run:
+    shell: bash
 jobs:
   compiler:
     runs-on: ubuntu-22.04
@@ -19,7 +22,7 @@ jobs:
       - run: opam exec -- python3 scripts/check_assign6.py
       - run: |
           npm install --prefix validation/assign6 --no-package-lock chai@4.2.0
-          NODE_PATH="$PWD/validation/assign6/node_modules" node validation/assign6/check.js | tee results/assign6/wasm.log
+          NODE_PATH="$PWD/validation/assign6/node_modules" node validation/assign6/check.js 2>&1 | tee results/assign6/wasm.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

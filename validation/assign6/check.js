@@ -2,7 +2,12 @@ const fs=require('fs'),assert=require('assert');
 const base='results/assign6/';
 (async()=>{
   // Use the original compiled allocator and memcpy modules for the original tests.
-  const alloc=(await WebAssembly.instantiate(fs.readFileSync('assign6/program/wasm/wasm-alloc/wasm_alloc_bg.wasm'))).instance.exports;
+  const glueSource=fs.readFileSync('assign6/program/wasm/wasm-alloc/wasm_alloc.js','utf8');
+  const exportNames=[...glueSource.matchAll(/export (?:function|const) (\w+)/g)].map(x=>x[1]);
+  const glueCode=glueSource.replace(/import \* as wasm from [^;]+;/,'let wasm;').replace(/export (function|const) /g,'$1 ');
+  const glue=new Function(glueCode+'; return {imports:{'+exportNames.join(',')+'},init(value){wasm=value}}')();
+  const alloc=(await WebAssembly.instantiate(fs.readFileSync('assign6/program/wasm/wasm-alloc/wasm_alloc_bg.wasm'),{'./wasm_alloc.js':glue.imports})).instance.exports;
+  glue.init(alloc);
   const memcpy=(await WebAssembly.instantiate(fs.readFileSync('assign6/program/wasm/src/memcpy.wasm'))).instance.exports;
   const modules=await Promise.all(['basic','concat','funcall'].map(name=>WebAssembly.instantiate(fs.readFileSync(base+name+'.wasm'),{'wasm-alloc':alloc,memcpy})));
   let originals=0;
