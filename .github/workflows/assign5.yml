@@ -1,0 +1,31 @@
+name: CS242 Assignment5 WebAssembly
+on:
+  push:
+    branches: [edidada/cs242-assign5]
+  workflow_dispatch:
+jobs:
+  wasm:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: sudo apt-get update && sudo apt-get install -y wabt texlive-latex-extra texlive-science
+      - run: |
+          mkdir -p results/assign5
+          npm install --prefix validation/assign5 --no-package-lock chai@4.2.0
+          wat2wasm assign5/program/wasm/src/mystery.wat -o results/assign5/mystery.wasm
+          wasm-validate results/assign5/mystery.wasm
+          gcc validation/assign5/oracle.c assign5/program/asm/mystery.s -o results/assign5/oracle
+          NODE_PATH="$PWD/validation/assign5/node_modules" node validation/assign5/check.js | tee results/assign5/check.log
+      - run: |
+          cd assign5/written
+          pdflatex -halt-on-error -interaction=nonstopmode solution.tex
+          pdflatex -halt-on-error -interaction=nonstopmode solution.tex
+          cp solution.pdf solution.log ../../results/assign5/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: assign5-results
+          path: results/assign5/
