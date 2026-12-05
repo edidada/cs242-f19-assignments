@@ -29,7 +29,8 @@ type state = {
 }
 
 let get_cell (grid : grid) ((i, j) : pos) : cell option =
-  (List.nth grid j) >>= fun l -> List.nth l i
+  if i < 0 || j < 0 then None
+  else (List.nth grid j) >>= fun l -> List.nth l i
 ;;
 
 let set_cell (grid : grid) ((i, j) : pos) (cell : cell) : grid =
