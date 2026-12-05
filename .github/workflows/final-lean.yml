@@ -1,0 +1,31 @@
+name: CS242 Final Lean
+on:
+  push:
+    branches: [edidada/cs242-final-lean]
+  workflow_dispatch:
+defaults:
+  run:
+    shell: bash
+jobs:
+  proofs:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean3
+        run: |
+          curl -L https://github.com/leanprover-community/lean/releases/download/v3.51.1/lean-3.51.1-linux.tar.gz -o /tmp/lean.tar.gz
+          tar -xzf /tmp/lean.tar.gz -C /tmp
+          echo /tmp/lean-3.51.1-linux/bin >> "$GITHUB_PATH"
+      - name: Check required proofs
+        run: |
+          mkdir -p results/final-lean
+          cd final/lean/program
+          for source in arith inversion evals progress totality; do
+            lean --make "$source.lean" 2>&1 | tee "../../../results/final-lean/$source.log"
+          done
+          if grep -E 'sorry|admit|axiom' inversion.lean evals.lean progress.lean totality.lean; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-lean-results
+          path: results/final-lean/

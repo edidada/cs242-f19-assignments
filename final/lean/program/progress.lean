@@ -8,4 +8,17 @@ import .inversion
 -- intros, induction, cases, case, apply, exact simp, existsi
 
 theorem progress : ∀ e : Expr, val e ∨ (∃ e', e ↦ e') :=
-  sorry -- Remove this line and add your proof
+  begin
+    intro e,
+    induction e with n op left right ihl ihr,
+    { exact or.inl (val.DNat n) },
+    { cases ihl with hl hl,
+      { cases ihr with hr hr,
+        { rcases val_inversion left hl with ⟨nl, rfl⟩,
+          rcases val_inversion right hr with ⟨nr, rfl⟩,
+          exact or.inr ⟨_, steps.DOp op nl nr⟩ },
+        { cases hr with next h,
+          exact or.inr ⟨_, steps.DRight op left right next h hl⟩ } },
+      { cases hl with next h,
+        exact or.inr ⟨_, steps.DLeft op left next right h⟩ } }
+  end

@@ -43,11 +43,17 @@ lemma evals_trans (e1 e2 e3 : Expr) (h1 : e1 ↦* e2) (h2 : e2 ↦* e3)
 lemma transitive_left (b : Binop) (el el' er : Expr) :
   (el ↦* el') → (Expr.Binop b el er ↦* Expr.Binop b el' er) :=
   begin
-    sorry -- Remove this line and add your proof
+    intro h,
+    induction h with e e next result hstep htail ih,
+    { exact evals.Val _ },
+    { exact evals.Step _ _ _ (steps.DLeft b _ _ er hstep) ih }
   end
 
 lemma transitive_right (b : Binop) (el er er' : Expr) :
   val el → (er ↦* er') → (Expr.Binop b el er ↦* Expr.Binop b el er') :=
   begin
-    sorry -- Remove this line and add your proof
+    intros hv h,
+    induction h with e e next result hstep htail ih,
+    { exact evals.Val _ },
+    { exact evals.Step _ _ _ (steps.DRight b el _ _ hstep hv) ih }
   end
