@@ -1,4 +1,5 @@
 open Core
+open Core.Poly (* Preserve the original polymorphic assertion expressions. *)
 
 let rec gcd (m : int) (n : int) : int =
   if n = 0 then abs m else gcd n (m mod n)
