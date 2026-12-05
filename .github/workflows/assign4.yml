@@ -18,7 +18,7 @@ jobs:
           cd .ci/ocaml406
           ./configure -cc "gcc -fcommon"
           sed -i 's/SIGSTKSZ/65536/g' byterun/signals.c
-          make -C byterun ocamlrun
+          make -j2 world
       - run: opam exec -- python3 scripts/check_assign4.py
       - uses: actions/upload-artifact@v4
         if: always()

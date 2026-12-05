@@ -22,7 +22,9 @@ run([*base,'-linkpkg',*[m+'.cmx' for m in modules],root/'validation/assign4/chec
 assert 'PASS' in run([out/'independent'],'independent')
 legacy=root/'.ci/ocaml406/byterun/ocamlrun'
 reference=lab/'reference.byte';assert reference.read_bytes()[-12:]==b'Caml1999X011'
-wrapper=out/'reference.sh';wrapper.write_text('#!/bin/sh\nexec "'+str(legacy)+'" "'+str(reference)+'" "$@"\n');wrapper.chmod(0o755)
+legacy_root=legacy.parents[1]
+legacy_paths=':'.join(str(legacy_root/'otherlibs'/name) for name in ['unix','threads','bigarray','str'])
+wrapper=out/'reference.sh';wrapper.write_text('#!/bin/sh\nexport OCAMLLIB="'+str(legacy_root/'stdlib')+'"\nexport CAML_LD_LIBRARY_PATH="'+legacy_paths+'"\nexec "'+str(legacy)+'" "'+str(reference)+'" "$@"\n');wrapper.chmod(0o755)
 # Original harness is retained and checked for its actual terminal result.
 original=run(['python3',lab/'run_tests.py','--interpreter',out/'main','--ref_interpreter',wrapper],'original-harness',cwd=lab)
 assert 'ALL TESTS PASSED!' in original,original
