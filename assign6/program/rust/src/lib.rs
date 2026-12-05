@@ -9,27 +9,72 @@ pub enum BinaryTree<T> {
 
 impl<T: Debug + Display + PartialOrd> BinaryTree<T> {
   pub fn len(&self) -> usize {
-    unimplemented!()
+    match self { Self::Leaf => 0, Self::Node(_,l,r) => 1+l.len()+r.len() }
   }
 
   pub fn to_vec(&self) -> Vec<&T> {
-    unimplemented!()
+    fn visit<'a,T>(t: &'a BinaryTree<T>, v: &mut Vec<&'a T>) {
+      if let BinaryTree::Node(x,l,r)=t { visit(l,v);v.push(x);visit(r,v); }
+    }
+    let mut v=Vec::new();visit(self,&mut v);v
   }
 
   pub fn sorted(&self) -> bool {
-    unimplemented!()
+    self.to_vec().windows(2).all(|w| w[0] < w[1])
   }
 
   pub fn insert(&mut self, t: T) {
-    unimplemented!()
+    match self {
+      Self::Leaf => *self=Self::Node(t,Box::new(Self::Leaf),Box::new(Self::Leaf)),
+      Self::Node(x,l,r) => {
+        if t < *x {l.insert(t)} else if t > *x {r.insert(t)}
+      }
+    }
   }
 
   pub fn search(&self, query: &T) -> Option<&T> {
-    unimplemented!()
+    match self {
+      Self::Leaf => None,
+      Self::Node(x,l,r) => {
+        if query <= x { l.search(query).or(Some(x)) } else { r.search(query) }
+      }
+    }
   }
 
   pub fn rebalance(&mut self) {
-    unimplemented!()
+    fn take_min<T>(t: &mut BinaryTree<T>) -> T {
+      let old=mem::replace(t,BinaryTree::Leaf);
+      match old {
+        BinaryTree::Node(x,mut l,r) => {
+          if matches!(*l,BinaryTree::Leaf) {*t=*r;x}
+          else {let out=take_min(&mut l);*t=BinaryTree::Node(x,l,r);out}
+        }, BinaryTree::Leaf => unreachable!()
+      }
+    }
+    fn take_max<T>(t: &mut BinaryTree<T>) -> T {
+      let old=mem::replace(t,BinaryTree::Leaf);
+      match old {
+        BinaryTree::Node(x,l,mut r) => {
+          if matches!(*r,BinaryTree::Leaf) {*t=*l;x}
+          else {let out=take_max(&mut r);*t=BinaryTree::Node(x,l,r);out}
+        }, BinaryTree::Leaf => unreachable!()
+      }
+    }
+    let direction=match self {
+      Self::Leaf => return,
+      Self::Node(_,l,r) => if l.len() >= r.len()+2 {-1}
+        else if r.len() >= l.len()+2 {1} else {0}
+    };
+    if direction==0 {return}
+    if let Self::Node(x,mut l,mut r)=mem::replace(self,Self::Leaf) {
+      *self=if direction<0 {
+        let root=take_max(&mut l);
+        Self::Node(root,l,Box::new(Self::Node(x,Box::new(Self::Leaf),r)))
+      } else {
+        let root=take_min(&mut r);
+        Self::Node(root,Box::new(Self::Node(x,l,Box::new(Self::Leaf))),r)
+      };
+    }
   }
 
 

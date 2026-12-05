@@ -28,10 +28,10 @@ let instr_to_string i =
   | Store -> "i32.store"
   | Load -> "i32.load"
   | Call s -> Printf.sprintf "call $%s" s
-  | SetLocal s -> Printf.sprintf "set_local $%s" s
-  | GetLocal s -> Printf.sprintf "get_local $%s" s
-  | SetGlobal s -> Printf.sprintf "set_global $%s" s
-  | GetGlobal s -> Printf.sprintf "get_global $%s" s
+  | SetLocal s -> Printf.sprintf "local.set $%s" s
+  | GetLocal s -> Printf.sprintf "local.get $%s" s
+  | SetGlobal s -> Printf.sprintf "global.set $%s" s
+  | GetGlobal s -> Printf.sprintf "global.get $%s" s
   | Return -> "return"
   | Drop -> "drop"
 

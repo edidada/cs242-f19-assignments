@@ -1,0 +1,44 @@
+name: CS242 Assignment6 Linear Types and Rust Trees
+on:
+  push:
+    branches: [edidada/cs242-assign6]
+  workflow_dispatch:
+jobs:
+  compiler:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 4.14.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: sudo apt-get update && sudo apt-get install -y wabt
+      - run: opam install -y core.v0.15.1 ocamlfind
+      - run: opam exec -- python3 scripts/check_assign6.py
+      - run: |
+          npm install --prefix validation/assign6 --no-package-lock chai@4.2.0
+          NODE_PATH="$PWD/validation/assign6/node_modules" node validation/assign6/check.js | tee results/assign6/wasm.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: assign6-compiler-results
+          path: |
+            results/assign6/*.log
+            results/assign6/*.json
+            results/assign6/*.wat
+  trees:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.85.1
+      - run: |
+          mkdir -p assign6/program/rust/tests results/assign6
+          cp validation/assign6/trees.rs assign6/program/rust/tests/independent.rs
+          cargo test --manifest-path assign6/program/rust/Cargo.toml -- --nocapture 2>&1 | tee results/assign6/trees.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: assign6-tree-results
+          path: results/assign6/*.log
