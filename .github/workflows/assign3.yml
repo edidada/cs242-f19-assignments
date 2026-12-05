@@ -1,0 +1,20 @@
+name: CS242 Assignment3 OCaml
+on:
+  push:
+    branches: [edidada/cs242-assign3]
+  workflow_dispatch:
+jobs:
+  ocaml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 4.14.x
+      - run: opam install -y core.v0.15.1 'core_unix>=v0.15&<v0.16' ppx_jane.v0.15.0 ocamlfind
+      - run: opam exec -- python3 scripts/check_assign3.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: assign3-results
+          path: results/assign3/

@@ -1,0 +1,7 @@
+# CS242 Fall 2019 Assignment3
+
+Implements the recursive/higher-order remove-last variants, fold-based rolling windows, persistent N-gram suffix map, empirical probabilities, weighted sampling and bounded generation including the initial prefix. Missing contexts terminate early; nonpositive requested output yields an empty list; unigram contexts are supported. Map suffix order follows insertion order. Invalid nonpositive N is rejected; undersized input returns no complete window.
+
+Karel renders the exact grid format, treats grid boundaries as walls, implements predicates and all six instructions, and builds a static serpentine checkerboard program from the existing DSL. Its only state comes from Karel's direction and current beeper; it adds no instructions and covers all rectangular dimensions >=2. Empty-grid argument order follows the provided helper (rows, columns).
+
+Remote validation checks 465 rolling-window inputs, context frequencies, 20000 fixed-seed samples, deterministic/terminal/unigram generation, 576 rectangles (all dimensions 2..25), Karel boundaries/control flow/rendering and original corpus/robot CLI paths. Driver changes only adapt old Core API names and named split arguments. Original supplied assertions and fixtures remain; no local course compilation or execution, private grade or formal submission is claimed. CI uses pinned OCaml 4.14/Core v0.15 with compatible Core Unix and PPX packages.

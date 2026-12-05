@@ -1,4 +1,5 @@
 open Core
+open Core.Poly
 open Option.Monad_infix
 
 exception Unimplemented
@@ -38,7 +39,10 @@ let set_cell (grid : grid) ((i, j) : pos) (cell : cell) : grid =
 ;;
 
 let state_to_string (state : state) : string =
-  raise Unimplemented
+  String.concat ~sep:"\n" (List.mapi state.grid ~f:(fun j row ->
+    String.concat ~sep:" " (List.mapi row ~f:(fun i cell ->
+      if state.karel_pos = (i, j) then "K"
+      else match cell with Empty -> "." | Wall -> "x" | Beeper -> "B"))))
 ;;
 
 let empty_grid (m : int) (n : int) : grid =
@@ -94,12 +98,33 @@ and instruction_list_to_string (instrs: instruction list) : string =
   String.concat ~sep:", " (List.map ~f:instruction_to_string instrs)
 
 
+let front_position (state : state) : pos =
+  let x, y = state.karel_pos in
+  match state.karel_dir with
+  | North -> x, y - 1 | South -> x, y + 1
+  | East -> x + 1, y | West -> x - 1, y
+
 let rec eval_pred (state : state) (pred : predicate) : bool =
-  raise Unimplemented
+  match pred with
+  | FrontIs cell -> Option.value (get_cell state.grid (front_position state)) ~default:Wall = cell
+  | NoBeepersPresent -> get_cell state.grid state.karel_pos <> Some Beeper
+  | Facing direction -> state.karel_dir = direction
+  | Not p -> not (eval_pred state p)
 
 
 let rec step (state : state) (code : instruction) : state =
-  raise Unimplemented
+  match code with
+  | Move -> if eval_pred state (FrontIs Wall) then state
+            else {state with karel_pos = front_position state}
+  | TurnLeft -> {state with karel_dir = (match state.karel_dir with
+      North -> West | West -> South | South -> East | East -> North)}
+  | PickBeeper -> if get_cell state.grid state.karel_pos = Some Beeper
+      then {state with grid = set_cell state.grid state.karel_pos Empty} else state
+  | PutBeeper -> if get_cell state.grid state.karel_pos = Some Empty
+      then {state with grid = set_cell state.grid state.karel_pos Beeper} else state
+  | If (predicate, yes, no) -> step_list state (if eval_pred state predicate then yes else no)
+  | While (predicate, body) ->
+      if eval_pred state predicate then step (step_list state body) code else state
 
 and step_list (state : state) (instrs : instruction list) : state =
   List.fold instrs ~init:state ~f:(fun state instr ->
@@ -116,5 +141,15 @@ and step_list (state : state) (instrs : instruction list) : state =
 
 ;;
 
-let checkers_algo : instruction list = [
-]
+let checkers_algo : instruction list =
+  let right = [TurnLeft; TurnLeft; TurnLeft] in
+  let shift_row place =
+    let east_turn = right in
+    let west_turn = [TurnLeft] in
+    let shift turn = turn @ [If (Not (FrontIs Wall), [Move] @ place @ turn, [])] in
+    [If (Facing East, shift east_turn, shift west_turn)] in
+  [PutBeeper;
+   While (Not (Facing South), [
+     While (Not (FrontIs Wall), [If (NoBeepersPresent, [Move; PutBeeper], [Move])]);
+     If (NoBeepersPresent, shift_row [PutBeeper], shift_row [])
+   ])]

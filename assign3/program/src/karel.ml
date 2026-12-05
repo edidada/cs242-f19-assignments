@@ -54,7 +54,7 @@ let main () =
         else if problem = "problem3" then run_problem3 m n
         else Printf.printf "Error: first argument must be 'problem1' or 'problem3'"
     ]
-  |> Command.run
+  |> Command_unix.run
 
 
 

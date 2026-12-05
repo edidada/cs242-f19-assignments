@@ -9,7 +9,7 @@ let main () =
     let contents = In_channel.read_all filepath in
 
     (* Tokenize file contents *)
-    let l = String.split contents ' ' in
+    let l = String.split contents ~on:' ' in
     let l = List.filter_map l ~f:(fun s ->
       let s' = String.strip s in
       if String.length s' = 0 then None else Some s')
@@ -37,6 +37,6 @@ let main () =
       and nwords = flag "nwords" (optional_with_default 20 int) ~doc:"Number of words to generate" in
       fun () -> run filepath ngram nwords
     ]
-  |> Command.run
+  |> Command_unix.run
 
 let () = main ()
