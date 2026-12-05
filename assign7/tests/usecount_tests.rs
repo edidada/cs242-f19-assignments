@@ -38,4 +38,3 @@ fn usecount_future() {
   assert!(uc.count() == 2);
   assert!(*n == 2);
 }
-
