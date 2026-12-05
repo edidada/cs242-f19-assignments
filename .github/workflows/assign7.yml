@@ -1,0 +1,20 @@
+name: CS242 Assignment7 Futures
+on:
+  push:
+    branches: [edidada/cs242-assign7]
+  workflow_dispatch:
+jobs:
+  futures:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.85.1
+      - run: |
+          mkdir -p results/assign7
+          cp validation/assign7/independent.rs assign7/tests/independent.rs
+          timeout 180 cargo test --locked --manifest-path assign7/Cargo.toml -- --nocapture 2>&1 | tee results/assign7/test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: assign7-results
+          path: results/assign7/

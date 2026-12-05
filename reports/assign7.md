@@ -1,0 +1,7 @@
+# Assignment7 Futures
+
+独立分支实现join/and_then状态机，每次poll至多轮询每个正在运行的子future一次；保留已经完成的值，闭包只调用一次。单线程spawn严格先poll一次，wait逐轮检查所有pending任务。多线程遵循官方协议：共享receiver，每worker持有本地单线程executor，wait发终止消息并join。Drop也等待worker退出；wait后线程池已关闭，重复wait为空操作，之后spawn拒绝。
+
+FileReader首poll启动线程并返回NotReady，完成标记用Release/Acquire，完成后join取io::Result；UseCounter通过原子计数实现共享引用下的Deref/DerefMut统计，count本身不增加计数。原始UseCounter两测试按手册要求启用，测试正文不改。
+
+新增256种join完成顺序、64种链式完成顺序、合作任务公平性、1–4worker、四worker屏障并行、文件错误与8000次跨线程指针访问。所有课程编译运行仅在远程Actions；终止测试有整体180秒期限。没有waker的课程接口仍采用轮询，不声称生产级运行时或私有grader通过。Future约定Ready后不再poll；永不完成任务会令wait/Drop一直等待。

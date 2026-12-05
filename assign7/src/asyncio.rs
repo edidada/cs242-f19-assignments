@@ -14,7 +14,7 @@ pub struct FileReader {
 
 impl FileReader {
   pub fn new(path: PathBuf) -> FileReader {
-    unimplemented!()
+    FileReader {path,thread:None,done_flag:Arc::new(AtomicBool::new(false))}
   }
 }
 
@@ -22,6 +22,16 @@ impl Future for FileReader {
   type Item = io::Result<String>;
 
   fn poll(&mut self) -> Poll<Self::Item> {
-    unimplemented!()
+    if self.thread.is_none() {
+      let path=self.path.clone();let done=self.done_flag.clone();
+      self.thread=Some(thread::spawn(move || {
+        let result=fs::read_to_string(path);
+        done.store(true,Ordering::Release);result
+      }));
+      return Poll::NotReady
+    }
+    if self.done_flag.load(Ordering::Acquire) {
+      Poll::Ready(self.thread.take().unwrap().join().expect("file reader panicked"))
+    } else {Poll::NotReady}
   }
 }

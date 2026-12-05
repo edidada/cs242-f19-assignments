@@ -1,4 +1,4 @@
-use take_mut;
+
 
 /*
  * Core futures interface.
@@ -123,7 +123,25 @@ where
   type Item = (F::Item, G::Item);
 
   fn poll(&mut self) -> Poll<Self::Item> {
-    unimplemented!()
+    let mut result=Poll::NotReady;
+    let old=std::mem::replace(self,Join::Done);
+    *self=match old {
+      Join::BothRunning(mut f,mut g) => match (f.poll(),g.poll()) {
+        (Poll::Ready(a),Poll::Ready(b))=>{result=Poll::Ready((a,b));Join::Done},
+        (Poll::Ready(a),Poll::NotReady)=>Join::FirstDone(a,g),
+        (Poll::NotReady,Poll::Ready(b))=>Join::SecondDone(f,b),
+        (Poll::NotReady,Poll::NotReady)=>Join::BothRunning(f,g)
+      },
+      Join::FirstDone(a,mut g)=>match g.poll() {
+        Poll::Ready(b)=>{result=Poll::Ready((a,b));Join::Done},
+        Poll::NotReady=>Join::FirstDone(a,g)
+      },
+      Join::SecondDone(mut f,b)=>match f.poll() {
+        Poll::Ready(a)=>{result=Poll::Ready((a,b));Join::Done},
+        Poll::NotReady=>Join::SecondDone(f,b)
+      },
+      Join::Done=>panic!("polled completed join")
+    };result
   }
 }
 
@@ -157,6 +175,23 @@ where
   type Item = Fut2::Item;
 
   fn poll(&mut self) -> Poll<Self::Item> {
-    unimplemented!()
+    let old=std::mem::replace(self,AndThen::Done);
+    match old {
+      AndThen::First(mut f,fun)=>match f.poll() {
+        Poll::NotReady=>{*self=AndThen::First(f,fun);Poll::NotReady},
+        Poll::Ready(x)=>{
+          let mut second=fun(x);
+          match second.poll() {
+            Poll::Ready(x)=>Poll::Ready(x),
+            Poll::NotReady=>{*self=AndThen::Second(second);Poll::NotReady}
+          }
+        }
+      },
+      AndThen::Second(mut f)=>match f.poll() {
+        Poll::Ready(x)=>Poll::Ready(x),
+        Poll::NotReady=>{*self=AndThen::Second(f);Poll::NotReady}
+      },
+      AndThen::Done=>panic!("polled completed and_then")
+    }
   }
 }
