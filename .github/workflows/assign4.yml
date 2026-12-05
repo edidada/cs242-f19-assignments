@@ -12,13 +12,11 @@ jobs:
         with:
           ocaml-compiler: 4.14.x
       - run: opam install -y core.v0.15.1 core_unix.v0.15.2 ppx_jane.v0.15.0 ocamlfind menhir
-      - name: Compatible runtime for original reference bytecode
+      - name: Compatible runtime and Jane Street reference stubs
         run: |
-          git clone --depth 1 --branch 4.06.1 https://github.com/ocaml/ocaml.git .ci/ocaml406
-          cd .ci/ocaml406
-          ./configure -cc "gcc -fcommon"
-          sed -i 's/SIGSTKSZ/65536/g' byterun/signals.c
-          make -j2 world
+          opam switch create reference ocaml-base-compiler.4.06.1 -y
+          opam install --switch reference -y core.v0.12.0 ppx_jane.v0.12.0
+          opam var --switch reference prefix > .reference-prefix
       - run: opam exec -- python3 scripts/check_assign4.py
       - uses: actions/upload-artifact@v4
         if: always()

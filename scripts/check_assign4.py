@@ -20,11 +20,11 @@ for module in modules[2:]:
 run([*base,'-linkpkg',*[m+'.cmx' for m in modules],'main.ml','-o',out/'main'],'main-build')
 run([*base,'-linkpkg',*[m+'.cmx' for m in modules],root/'validation/assign4/check.ml','-o',out/'independent'],'independent-build')
 assert 'PASS' in run([out/'independent'],'independent')
-legacy=root/'.ci/ocaml406/byterun/ocamlrun'
+legacy_root=Path((root/'.reference-prefix').read_text().strip())
+legacy=legacy_root/'bin/ocamlrun'
 reference=lab/'reference.byte';assert reference.read_bytes()[-12:]==b'Caml1999X011'
-legacy_root=legacy.parents[1]
-legacy_paths=':'.join(str(legacy_root/'otherlibs'/name) for name in ['unix','systhreads','threads','bigarray','str'])
-wrapper=out/'reference.sh';wrapper.write_text('#!/bin/sh\nexport OCAMLLIB="'+str(legacy_root/'stdlib')+'"\nexport CAML_LD_LIBRARY_PATH="'+legacy_paths+'"\nexec "'+str(legacy)+'" "'+str(reference)+'" "$@"\n');wrapper.chmod(0o755)
+legacy_paths=str(legacy_root/'lib/stublibs')
+wrapper=out/'reference.sh';wrapper.write_text('#!/bin/sh\nexport OCAMLLIB="'+str(legacy_root/'lib/ocaml')+'"\nexport CAML_LD_LIBRARY_PATH="'+legacy_paths+'"\nexec "'+str(legacy)+'" "'+str(reference)+'" "$@"\n');wrapper.chmod(0o755)
 # Original harness is retained and checked for its actual terminal result.
 original=run(['python3',lab/'run_tests.py','--interpreter',out/'main','--ref_interpreter',wrapper],'original-harness',cwd=lab)
 assert 'ALL TESTS PASSED!' in original,original
@@ -35,5 +35,5 @@ for i,path in enumerate(cases):
  actual=run([out/'main',path,'-v','-t'],f'case-{i}-student',cwd=lab)
  expected=run([wrapper,path,'-v','-t'],f'case-{i}-reference',cwd=lab)
  assert actual.strip().replace('\n\n','\n')==expected.strip().replace('\n\n','\n'),(path,actual,expected)
-summary=dict(reference_cases=len(cases),reference_sha256=hashlib.sha256(reference.read_bytes()).hexdigest(),inline_tests=True,legacy_runtime='OCaml 4.06.1 bytecode runtime',private_grader=False)
+summary=dict(reference_cases=len(cases),reference_sha256=hashlib.sha256(reference.read_bytes()).hexdigest(),inline_tests=True,legacy_runtime='OCaml 4.06.1 with Core v0.12 reference stubs',private_grader=False)
 (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(summary))
