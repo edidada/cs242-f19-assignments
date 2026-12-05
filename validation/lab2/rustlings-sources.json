@@ -1,0 +1,20 @@
+[
+  {
+    "file": "move_semantics1.rs",
+    "source_page": "https://stanford-cs242.github.io/f19/labs/rust",
+    "original_sha256": "788e58dfe2b713216271768bd921011ea1988ecbaa9f43d2808886dd7e7e395f",
+    "fix": "mutable result binding"
+  },
+  {
+    "file": "move_semantics2.rs",
+    "source_page": "https://stanford-cs242.github.io/f19/labs/rust",
+    "original_sha256": "5cc3dd107d6796d530f17e7fdaf90353939a4d0d4237aaa2201e12db7bf22fcc",
+    "fix": "clone the vector before ownership transfer, preserving original println line"
+  },
+  {
+    "file": "move_semantics3.rs",
+    "source_page": "https://stanford-cs242.github.io/f19/labs/rust",
+    "original_sha256": "dfb3ce39080cf44ac9f8a6d4a5faa922b2c4bf07df8dbd66acb17df1c5ec05a4",
+    "fix": "mutable function parameter; no added lines"
+  }
+]

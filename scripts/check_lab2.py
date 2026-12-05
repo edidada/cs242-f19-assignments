@@ -16,4 +16,13 @@ for i,(input,expected) in enumerate([
  (' Password1\nPassword1\n','Guesses: 1\nYou guessed it!\n'),('',''),
  ('no\n','Guesses: 1\n')]):
  assert run([out/'password'],f'password-{i}',input)==expected
-(out/'summary.json').write_text(json.dumps(dict(original_tests=6,vector_cases=3280,trie_sets=8192,trie_membership_checks=139264,password_cases=6,unicode=True,private_grader=False),indent=2)+'\n')
+for i in range(1,4):
+ name=f'move_semantics{i}'
+ original=root/'validation/lab2/rustlings-original'/(name+'.rs')
+ negative=subprocess.run(['rustc',str(original),'-o',str(out/(name+'-broken'))],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+ (out/(name+'-original.log')).write_text(negative.stdout)
+ assert negative.returncode!=0,name
+ run(['rustc',root/'lab2/starter/rustlings'/(name+'.rs'),'-o',out/name],name+'-build')
+ expected=('vec0 has length 0 content `[]`\n' if i==2 else 'vec1 has length 3 content `[22, 44, 66]`\n')+'vec1 has length 4 content `[22, 44, 66, 88]`\n'
+ assert run([out/name],name)==expected
+(out/'summary.json').write_text(json.dumps(dict(original_tests=6,rustlings_fixed=3,rustlings_original_compile_failures=3,vector_cases=3280,trie_sets=8192,trie_membership_checks=139264,password_cases=6,unicode=True,private_grader=False),indent=2)+'\n')
